@@ -11,6 +11,7 @@ tasks:
       - '[ -f talsecret.sops.yaml ] || topf secrets --confirm=false | sops --filename-override talos/talsecret.sops.yaml --encrypt /dev/stdin > talsecret.sops.yaml'
       - topf apply --auto-bootstrap --confirm=false
       - until topf kubeconfig > {{.ROOT_DIR}}/kubeconfig; do sleep 10; done
+      - topf talosconfig > {{.TALOSCONFIG}}
     preconditions:
       - test -f {{.ROOT_DIR}}/.sops.yaml
       - test -f {{.SOPS_AGE_KEY_FILE}}
