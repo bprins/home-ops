@@ -7,7 +7,7 @@ metadata:
 spec:
   images:
     - major: 18
-      image: ghcr.io/cloudnative-pg/postgresql:18.7-standard-bookworm@sha256:4eae19c85f20f9ad1457b25f0dfeabef8673e67a96a6fa37ef91e6af343d6631
+      image: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
       extensions:
         - name: vchord
           image:
@@ -16,3 +16,6 @@ spec:
             - /usr/lib/postgresql/18/lib/
           extension_control_path:
             - /usr/share/postgresql/18/
+        - name: pgvector
+          image:
+            reference: ghcr.io/cloudnative-pg/pgvector:0.8.7-18-trixie

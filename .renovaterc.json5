@@ -101,6 +101,26 @@
       enabled: false,
     },
     {
+      description: "Move a CNPG extension's catalog image and its Database version pin in one PR, so the version never lands without the library",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/home-operations/vchord"],
+      groupName: "vchord",
+    },
+    {
+      description: "Move a CNPG extension's catalog image and its Database version pin in one PR, so the version never lands without the library",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/cloudnative-pg/pgvector"],
+      groupName: "pgvector",
+    },
+    {
+      description: "The pgvector Database pin is the bare extension version, read from the image tag of the catalog's Postgres major",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/cloudnative-pg/pgvector"],
+      matchFileNames: ["**/database.yaml"],
+      extractVersion: "^(?<version>\\d+\\.\\d+\\.\\d+)-18-trixie$",
+      versioning: "semver",
+    },
+    {
       // Superseded by the custom.grafana-plugins datasource: the grafana.com catalog
       // already reports bare semver, which is what the GrafanaDatasource CRD validates
       // spec.plugins[].version against, so no extractVersion is needed here.
