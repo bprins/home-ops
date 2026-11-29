@@ -1,5 +1,8 @@
 ---
 # yaml-language-server: $schema=https://kritika.home-operations.com/kritika.schema.json
+tools:
+  # renovate: datasource=github-releases depName=home-operations/flate
+  aqua:home-operations/flate: v0.8.0
 rules:
   - id: renovate
     when: [{ expr: pr.headRef.startsWith("renovate/") }]
@@ -10,8 +13,12 @@ rules:
       check how this repository uses the package (its HelmRelease values,
       OCIRepository, overrides and CRDs) and report each breaking change,
       deprecation, removed or renamed value, or changed default that affects
-      it. Start the summary with a verdict, safe to merge or not, and name
-      the sources you read.
+      it. For a chart bump, render the HelmRelease with `flate build hr <name>
+      -n <namespace> --kube-version 1.37.0 --allow-missing-kinds Secret` from
+      the repository root and take resource names and values from the render.
+      A failure of another HelmRelease or an unfetchable source is not a
+      finding. Start the summary with a verdict, safe to merge or not, and
+      name the sources you read.
   - id: talos-kubernetes-compat
     paths: ["talos/**"]
     rule: >-
