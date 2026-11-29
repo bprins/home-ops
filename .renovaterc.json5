@@ -1,219 +1,323 @@
 {
-  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: [
-    "config:recommended",
-    "docker:enableMajor",
-    "helpers:pinGitHubActionDigests",
-    ":dependencyDashboard",
-    ":disableRateLimiting",
-    ":semanticCommits",
+    'config:recommended',
+    'docker:enableMajor',
+    'helpers:pinGitHubActionDigests',
+    ':dependencyDashboard',
+    ':disableRateLimiting',
+    ':semanticCommits',
   ],
-  dependencyDashboard: true,
-  dependencyDashboardTitle: "Renovate Dashboard 🤖",
+  dependencyDashboard: {
+    enabled: true,
+    title: 'Renovate Dashboard 🤖',
+  },
   platformAutomerge: false,
   suppressNotifications: [
-    "prEditedNotification",
-    "prIgnoreNotification",
+    'prEditedNotification',
+    'prIgnoreNotification',
   ],
-  schedule: ["every weekend"],
-  ignorePaths: ["**/*.sops.*"],
+  schedule: [
+    'every weekend',
+  ],
+  ignorePaths: [
+    '**/*.sops.*',
+  ],
   flux: {
-    fileMatch: ["(^|/)kubernetes/.+\\.ya?ml(?:\\.j2)?$"],
+    managerFilePatterns: [
+      '/(^|/)kubernetes/.+\\.ya?ml(?:\\.j2)?$/',
+    ],
   },
-  "helm-values": {
-    fileMatch: ["(^|/)kubernetes/.+\\.ya?ml(?:\\.j2)?$"],
+  'helm-values': {
+    managerFilePatterns: [
+      '/(^|/)kubernetes/.+\\.ya?ml(?:\\.j2)?$/',
+    ],
   },
   kubernetes: {
-    fileMatch: ["(^|/)kubernetes/.+\\.ya?ml(?:\\.j2)?$"],
+    managerFilePatterns: [
+      '/(^|/)kubernetes/.+\\.ya?ml(?:\\.j2)?$/',
+    ],
   },
   kustomize: {
-    fileMatch: ["(^|/)kustomization\\.ya?ml(?:\\.j2)?$"],
+    managerFilePatterns: [
+      '/(^|/)kustomization\\.ya?ml(?:\\.j2)?$/',
+    ],
   },
   packageRules: [
     {
-      description: "CoreDNS Group",
-      groupName: "CoreDNS",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["/coredns/"],
+      description: 'CoreDNS Group',
+      groupName: 'CoreDNS',
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        '/coredns/',
+      ],
       group: {
-        commitMessageTopic: "{{{groupName}}} group",
+        commitMessageTopic: '{{{groupName}}} group',
       },
     },
     {
-      description: "Flux Operator Group",
-      groupName: "Flux Operator",
-      matchPackageNames: ["/flux-operator/", "/flux-instance/"],
-      matchDatasources: ["docker"],
+      description: 'Flux Operator Group',
+      groupName: 'Flux Operator',
+      matchPackageNames: [
+        '/flux-operator/',
+        '/flux-instance/',
+      ],
+      matchDatasources: [
+        'docker',
+      ],
       group: {
-        commitMessageTopic: "{{{groupName}}} group",
+        commitMessageTopic: '{{{groupName}}} group',
       },
     },
     {
-      description: "Spegel Group",
-      groupName: "Spegel",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["/spegel/"],
+      description: 'Spegel Group',
+      groupName: 'Spegel',
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        '/spegel/',
+      ],
       group: {
-        commitMessageTopic: "{{{groupName}}} group",
+        commitMessageTopic: '{{{groupName}}} group',
       },
     },
     {
-      description: "Auto-merge GitHub Actions",
-      matchManagers: ["github-actions"],
+      description: 'Auto-merge GitHub Actions',
+      matchManagers: [
+        'github-actions',
+      ],
       automerge: true,
-      matchUpdateTypes: ["minor", "patch", "digest"],
-      minimumReleaseAge: "3 days",
+      matchUpdateTypes: [
+        'minor',
+        'patch',
+        'digest',
+      ],
+      minimumReleaseAge: '3 days',
       ignoreTests: true,
     },
     {
-      // After the generic actions rule so the shorter release age wins
-      description: "Auto-merge trusted GitHub Actions",
-      matchManagers: ["github-actions"],
-      matchPackageNames: ["/^actions\\//", "/^renovatebot\\//"],
-      matchUpdateTypes: ["minor", "patch", "digest"],
+      description: 'Auto-merge trusted GitHub Actions',
+      matchManagers: [
+        'github-actions',
+      ],
+      matchPackageNames: [
+        '/^actions\\//',
+        '/^renovatebot\\//',
+      ],
+      matchUpdateTypes: [
+        'minor',
+        'patch',
+        'digest',
+      ],
       automerge: true,
-      minimumReleaseAge: "1 minute",
+      minimumReleaseAge: '1 minute',
       ignoreTests: true,
     },
     {
-      description: "Auto-merge Renovate Presets",
-      matchManagers: ["renovate-config"],
-      matchUpdateTypes: ["minor", "patch"],
+      description: 'Auto-merge Renovate Presets',
+      matchManagers: [
+        'renovate-config',
+      ],
+      matchUpdateTypes: [
+        'minor',
+        'patch',
+      ],
       automerge: true,
       ignoreTests: true,
     },
     {
-      // rook 1.20 moved the CSI plugin ServiceAccounts and RBAC out of the
-      // rook-ceph chart into the standalone ceph-csi-drivers chart, which this
-      // repo does not deploy. Upgrading without it wedges the ctrlplugin
-      // Deployments at 0/2 (FailedCreate: serviceaccount "rbd-ctrlplugin-sa" not
-      // found) and breaks CSI attach/detach cluster-wide. See rook/rook#18040,
-      // still open as of 2026-08-11. Lift once ceph-csi-drivers is deployed.
-      description: "Hold Rook-Ceph at v1.19.x",
-      matchPackageNames: ["/rook-ceph/", "/rook-ceph-cluster/"],
-      allowedVersions: "<1.20.0",
+      description: 'Hold Rook-Ceph at v1.19.x',
+      matchPackageNames: [
+        '/rook-ceph/',
+        '/rook-ceph-cluster/',
+      ],
+      allowedVersions: '<1.20.0',
     },
     {
-      description: "Each ClusterImageCatalog row is one Postgres major, so never move a row to the next major",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["ghcr.io/cloudnative-pg/postgresql"],
-      matchUpdateTypes: ["major"],
+      description: 'Each ClusterImageCatalog row is one Postgres major, so never move a row to the next major',
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'ghcr.io/cloudnative-pg/postgresql',
+      ],
+      matchUpdateTypes: [
+        'major',
+      ],
       enabled: false,
     },
     {
       description: "Move a CNPG extension's catalog image and its Database version pin in one PR, so the version never lands without the library",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["ghcr.io/home-operations/vchord"],
-      groupName: "vchord",
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'ghcr.io/home-operations/vchord',
+      ],
+      groupName: 'vchord',
     },
     {
       description: "Move a CNPG extension's catalog image and its Database version pin in one PR, so the version never lands without the library",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["ghcr.io/cloudnative-pg/pgvector"],
-      groupName: "pgvector",
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'ghcr.io/cloudnative-pg/pgvector',
+      ],
+      groupName: 'pgvector',
     },
     {
       description: "The pgvector Database pin is the bare extension version, read from the image tag of the catalog's Postgres major",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["ghcr.io/cloudnative-pg/pgvector"],
-      matchFileNames: ["**/database.yaml"],
-      extractVersion: "^(?<version>\\d+\\.\\d+\\.\\d+)-18-trixie$",
-      versioning: "semver",
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'ghcr.io/cloudnative-pg/pgvector',
+      ],
+      matchFileNames: [
+        '**/database.yaml',
+      ],
+      extractVersion: '^(?<version>\\d+\\.\\d+\\.\\d+)-18-trixie$',
+      versioning: 'semver',
     },
     {
-      // Superseded by the custom.grafana-plugins datasource: the grafana.com catalog
-      // already reports bare semver, which is what the GrafanaDatasource CRD validates
-      // spec.plugins[].version against, so no extractVersion is needed here.
-      description: "Grafana plugin commit metadata",
-      matchDatasources: ["custom.grafana-plugins"],
-      semanticCommitScope: "grafana-plugin",
-      commitMessageTopic: "plugin {{depName}}",
+      description: 'Grafana plugin commit metadata',
+      matchDatasources: [
+        'custom.grafana-plugins',
+      ],
+      semanticCommitScope: 'grafana-plugin',
+      commitMessageTopic: 'plugin {{depName}}',
     },
     {
-      matchUpdateTypes: ["major"],
-      semanticCommitType: "feat",
-      commitMessagePrefix: "{{semanticCommitType}}({{semanticCommitScope}})!:",
-      commitMessageExtra: "( {{currentVersion}} → {{newVersion}} )",
+      matchUpdateTypes: [
+        'major',
+      ],
+      semanticCommitType: 'feat',
+      commitMessagePrefix: '{{semanticCommitType}}({{semanticCommitScope}})!:',
+      commitMessageExtra: '( {{currentVersion}} → {{newVersion}} )',
     },
     {
-      matchUpdateTypes: ["minor"],
-      semanticCommitType: "feat",
-      commitMessageExtra: "( {{currentVersion}} → {{newVersion}} )",
+      matchUpdateTypes: [
+        'minor',
+      ],
+      semanticCommitType: 'feat',
+      commitMessageExtra: '( {{currentVersion}} → {{newVersion}} )',
     },
     {
-      matchUpdateTypes: ["patch"],
-      semanticCommitType: "fix",
-      commitMessageExtra: "( {{currentVersion}} → {{newVersion}} )",
+      matchUpdateTypes: [
+        'patch',
+      ],
+      semanticCommitType: 'fix',
+      commitMessageExtra: '( {{currentVersion}} → {{newVersion}} )',
     },
     {
-      matchUpdateTypes: ["digest"],
-      semanticCommitType: "chore",
-      commitMessageExtra: "( {{currentDigestShort}} → {{newDigestShort}} )",
+      matchUpdateTypes: [
+        'digest',
+      ],
+      semanticCommitType: 'chore',
+      commitMessageExtra: '( {{currentDigestShort}} → {{newDigestShort}} )',
     },
     {
-      matchDatasources: ["docker"],
-      semanticCommitScope: "container",
-      commitMessageTopic: "image {{depName}}",
+      matchDatasources: [
+        'docker',
+      ],
+      semanticCommitScope: 'container',
+      commitMessageTopic: 'image {{depName}}',
     },
     {
-      matchDatasources: ["helm"],
-      semanticCommitScope: "helm",
-      commitMessageTopic: "chart {{depName}}",
+      matchDatasources: [
+        'helm',
+      ],
+      semanticCommitScope: 'helm',
+      commitMessageTopic: 'chart {{depName}}',
     },
     {
-      matchManagers: ["github-actions"],
-      semanticCommitType: "ci",
-      semanticCommitScope: "github-action",
-      commitMessageTopic: "action {{depName}}",
+      matchManagers: [
+        'github-actions',
+      ],
+      semanticCommitType: 'ci',
+      semanticCommitScope: 'github-action',
+      commitMessageTopic: 'action {{depName}}',
     },
     {
-      matchDatasources: ["github-releases"],
-      semanticCommitScope: "github-release",
-      commitMessageTopic: "release {{depName}}",
+      matchDatasources: [
+        'github-releases',
+      ],
+      semanticCommitScope: 'github-release',
+      commitMessageTopic: 'release {{depName}}',
     },
     {
-      matchUpdateTypes: ["major"],
-      labels: ["type/major"],
+      matchUpdateTypes: [
+        'major',
+      ],
+      labels: [
+        'type/major',
+      ],
     },
     {
-      matchUpdateTypes: ["minor"],
-      labels: ["type/minor"],
+      matchUpdateTypes: [
+        'minor',
+      ],
+      labels: [
+        'type/minor',
+      ],
     },
     {
-      matchUpdateTypes: ["patch"],
-      labels: ["type/patch"],
+      matchUpdateTypes: [
+        'patch',
+      ],
+      labels: [
+        'type/patch',
+      ],
     },
     {
-      matchDatasources: ["docker"],
-      addLabels: ["renovate/container"],
+      matchDatasources: [
+        'docker',
+      ],
+      addLabels: [
+        'renovate/container',
+      ],
     },
     {
-      matchDatasources: ["helm"],
-      addLabels: ["renovate/helm"],
+      matchDatasources: [
+        'helm',
+      ],
+      addLabels: [
+        'renovate/helm',
+      ],
     },
     {
-      matchManagers: ["github-actions"],
-      addLabels: ["renovate/github-action"],
+      matchManagers: [
+        'github-actions',
+      ],
+      addLabels: [
+        'renovate/github-action',
+      ],
     },
     {
-      matchDatasources: ["github-releases"],
-      addLabels: ["renovate/github-release"],
+      matchDatasources: [
+        'github-releases',
+      ],
+      addLabels: [
+        'renovate/github-release',
+      ],
     },
     {
-      matchDatasources: ["custom.grafana-plugins"],
-      addLabels: ["renovate/grafana-plugin"],
+      matchDatasources: [
+        'custom.grafana-plugins',
+      ],
+      addLabels: [
+        'renovate/grafana-plugin',
+      ],
     },
   ],
   customDatasources: {
-    // Grafana installs plugins from the grafana.com catalog, so the catalog - not the
-    // plugin's GitHub releases - is the authority on what is actually installable. The
-    // two diverge: a tag can sit on GitHub for days before it is published downstream,
-    // and pinning to one that has not landed yet fails the install and wedges Grafana.
-    // Modelled on the grafana-dashboards datasource in home-operations/renovate-presets.
-    "grafana-plugins": {
-      defaultRegistryUrlTemplate: "https://grafana.com/api/plugins/{{packageName}}/versions",
-      format: "json",
-      // The array constructor keeps the shape an array for a plugin with one release.
+    'grafana-plugins': {
+      defaultRegistryUrlTemplate: 'https://grafana.com/api/plugins/{{packageName}}/versions',
+      format: 'json',
       transformTemplates: [
         '{"releases": [items.{"version": version, "releaseTimestamp": createdAt}]}',
       ],
@@ -221,35 +325,29 @@
   },
   customManagers: [
     {
-      description: "Process CNPG extension image references",
-      customType: "regex",
-      fileMatch: ["\\.ya?ml$"],
-      matchStrings: [
-        "reference:\\s+(?<depName>[^@\\s]+):(?<currentValue>[^@\\s/]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?",
+      description: 'Process CNPG extension image references',
+      customType: 'regex',
+      managerFilePatterns: [
+        '/\\.ya?ml$/',
       ],
-      datasourceTemplate: "docker",
+      matchStrings: [
+        'reference:\\s+(?<depName>[^@\\s]+):(?<currentValue>[^@\\s/]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?',
+      ],
+      datasourceTemplate: 'docker',
     },
     {
-      description: "Process annotated dependencies",
-      customType: "regex",
-      fileMatch: [
-        "(^|/).+\\.env(?:\\.j2)?$",
-        "(^|/).+\\.sh(?:\\.j2)?$",
-        "(^|/).+\\.ya?ml(?:\\.j2)?$",
+      description: 'Process annotated dependencies',
+      customType: 'regex',
+      managerFilePatterns: [
+        '/(^|/).+\\.env(?:\\.j2)?$/',
+        '/(^|/).+\\.sh(?:\\.j2)?$/',
+        '/(^|/).+\\.ya?ml(?:\\.j2)?$/',
       ],
       matchStrings: [
-        // # renovate: datasource=github-releases depName=k3s-io/k3s
-        // k3s_release_version: &version v1.29.0+k3s1
-        // # renovate: datasource=helm depName=cilium repository=https://helm.cilium.io
-        // version: 1.15.1
-        // # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
-        // KUBERNETES_VERSION=v1.31.1
-        "datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( repository=(?<registryUrl>\\S+))?\\n.+(:\\s|=)(&\\S+\\s)?[\"']?(?<currentValue>[^\"'\\s]+)[\"']?",
-        // # renovate: datasource=docker depName=ghcr.io/prometheus-operator/prometheus-operator
-        // https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.80.0/example/prometheus-operator-crd/monitoring.coreos.com_alertmanagerconfigs.yaml
-        "datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n.+/(?<currentValue>(v|\\d)[^/]+)",
+        'datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( repository=(?<registryUrl>\\S+))?\\n.+(:\\s|=)(&\\S+\\s)?["\']?(?<currentValue>[^"\'\\s]+)["\']?',
+        'datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n.+/(?<currentValue>(v|\\d)[^/]+)',
       ],
-      datasourceTemplate: "{{#if datasource}}{{{datasource}}}{{else}}github-releases{{/if}}",
+      datasourceTemplate: '{{#if datasource}}{{{datasource}}}{{else}}github-releases{{/if}}',
     },
   ],
 }
