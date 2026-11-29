@@ -69,7 +69,8 @@ A _unit_ is one Flux Kustomization. Most hold a single app under `app/` (e.g. `a
 Bootstrap (initial cluster bring-up):
 
 ```sh
-task bootstrap:talos   # generate secrets, apply Talos config, bootstrap etcd, write kubeconfig
+task bootstrap:talos   # generate secrets, apply Talos config, bootstrap etcd,
+                       # write kubeconfig and talosconfig
 task bootstrap:apps    # namespaces + SOPS secrets + CRDs, then Cilium, CoreDNS, spegel,
                        # cert-manager and Flux; Flux takes over from there
 ```
@@ -86,6 +87,7 @@ task talos:apply-node NODE=<host>       # apply Talos config to one node (e.g. t
 task talos:upgrade                      # upgrade Talos on all nodes, one at a time
 task talos:upgrade-node NODE=<host>     # upgrade Talos on one node
 task talos:upgrade-k8s                  # upgrade the Kubernetes version
+task talos:talosconfig                  # (re)write talos/talosconfig for talosctl
 ```
 
 Task definitions live in [.taskfiles/](.taskfiles); run `task` with no arguments to list them.

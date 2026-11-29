@@ -40,7 +40,6 @@ tasks:
     cmd: topf apply
     preconditions:
       - test -f {{.TALOS_DIR}}/topf.yaml
-      - test -f {{.TALOSCONFIG}}
       - test -f {{.SOPS_AGE_KEY_FILE}}
       - which topf
 
@@ -54,7 +53,6 @@ tasks:
       vars: [NODE]
     preconditions:
       - test -f {{.TALOS_DIR}}/topf.yaml
-      - test -f {{.TALOSCONFIG}}
       - test -f {{.SOPS_AGE_KEY_FILE}}
       - which topf
 
@@ -64,7 +62,7 @@ tasks:
     cmd: topf upgrade
     preconditions:
       - test -f {{.TALOS_DIR}}/topf.yaml
-      - test -f {{.TALOSCONFIG}}
+      - test -f {{.SOPS_AGE_KEY_FILE}}
       - which topf
 
   upgrade-node:
@@ -75,7 +73,16 @@ tasks:
       vars: [NODE]
     preconditions:
       - test -f {{.TALOS_DIR}}/topf.yaml
-      - test -f {{.TALOSCONFIG}}
+      - test -f {{.SOPS_AGE_KEY_FILE}}
+      - which topf
+
+  talosconfig:
+    desc: Write an admin talosconfig for talosctl to talos/talosconfig
+    dir: '{{.TALOS_DIR}}'
+    cmd: topf talosconfig > {{.TALOSCONFIG}}
+    preconditions:
+      - test -f {{.TALOS_DIR}}/topf.yaml
+      - test -f {{.SOPS_AGE_KEY_FILE}}
       - which topf
 
   upgrade-k8s:
@@ -89,7 +96,8 @@ tasks:
       KUBERNETES_VERSION:
         sh: yq '.kubernetesVersion' {{.TALOS_DIR}}/topf.yaml
     preconditions:
-      - test -f {{.TALOSCONFIG}}
+      - sh: test -f {{.TALOSCONFIG}}
+        msg: talosconfig not found, run `task talos:talosconfig`
       - which talosctl yq
 
   reset:
