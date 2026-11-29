@@ -1,5 +1,4 @@
-# Node networking as Talos 1.13+ typed network documents. Mirrors what
-# talhelper generated from talconfig.yaml networkInterfaces.
+# Node networking as Talos 1.13+ typed network documents.
 apiVersion: v1alpha1
 kind: LinkAliasConfig
 name: ethSel0

@@ -15,10 +15,12 @@ This repository is based on [@onedr0p](https://github.com/onedr0p)'s [cluster te
 
 ## Components
 
-- **Networking**: [Cilium](https://cilium.io/) (CNI), [CoreDNS](https://coredns.io/), [Envoy Gateway](https://gateway.envoyproxy.io/) (Gateway API), [cert-manager](https://cert-manager.io/), [external-dns](https://kubernetes-sigs.github.io/external-dns/), [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/), [spegel](https://github.com/spegel-org/spegel) (image mirroring), [reloader](https://github.com/stakater/Reloader)
-- **Storage**: [rook-ceph](https://rook.io/) with a `CephBlockPool`
-- **Observability**: [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack), [Grafana operator](https://grafana.github.io/grafana-operator/), [smartctl-exporter](https://github.com/prometheus-community/smartctl_exporter), [blackbox-exporter](https://github.com/prometheus/blackbox_exporter), [prometheus-adapter](https://github.com/kubernetes-sigs/prometheus-adapter), [silence-operator](https://github.com/giantswarm/silence-operator), [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/), [gatus-sidecar](https://github.com/home-operations/charts)
-- **Cluster infra**: [metrics-server](https://github.com/kubernetes-sigs/metrics-server), [snapshot-controller](https://github.com/piraeusdatastore/helm-charts), RBAC
+- **Networking**: [Cilium](https://cilium.io/) (CNI), [CoreDNS](https://coredns.io/), [Envoy Gateway](https://gateway.envoyproxy.io/) (Gateway API), [cert-manager](https://cert-manager.io/), [external-dns](https://kubernetes-sigs.github.io/external-dns/) (Cloudflare, plus UniFi via [external-dns-unifi-webhook](https://github.com/home-operations/external-dns-unifi-webhook)), [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/), [spegel](https://github.com/spegel-org/spegel) (image mirroring), [reloader](https://github.com/stakater/Reloader)
+- **Storage**: [rook-ceph](https://rook.io/) (`CephBlockPool` + `CephFilesystem`), [CloudNativePG](https://cloudnative-pg.io/) for Postgres, [kopiur](https://github.com/home-operations/kopiur) for PVC backups
+- **Observability**: [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack), [Grafana operator](https://grafana.github.io/grafana-operator/), [smartctl-exporter](https://github.com/prometheus-community/smartctl_exporter), [blackbox-exporter](https://github.com/prometheus/blackbox_exporter), [prometheus-adapter](https://github.com/kubernetes-sigs/prometheus-adapter), [silence-operator](https://github.com/giantswarm/silence-operator), [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/), [gatus-sidecar](https://github.com/home-operations/charts), [OhmGraphite](https://github.com/nickbabcock/OhmGraphite) scrape of a Windows host
+- **Cluster infra**: [Flux Operator](https://github.com/controlplaneio-fluxcd/flux-operator), [metrics-server](https://github.com/kubernetes-sigs/metrics-server), [snapshot-controller](https://github.com/piraeusdatastore/helm-charts), RBAC
+- **CI / review**: [flate](https://github.com/home-operations/flate) renders the repo on every PR, [kritika](https://github.com/home-operations/kritika) reviews PRs
+- **Apps**: [Atuin](https://atuin.sh/), [ntfy](https://ntfy.sh/), price-patrol, [Home Assistant](https://www.home-assistant.io/) (routed to an external host), echo
 
 ## Repository structure
 
@@ -48,7 +50,7 @@ A _unit_ is one Flux Kustomization. Most hold a single app under `app/` (e.g. `a
 `kubernetes/components/` holds three reusable components, referenced from app kustomizations:
 
 - `common/` — namespace plus the SOPS-encrypted cluster secrets and age key
-- `alerts/` — Alertmanager provider and alert rules
+- `alerts/` — Flux notification `Provider` and `Alert` that send Flux events to Alertmanager
 - `repos/app-template` — shared `OCIRepository` for the app-template chart
 
 ## Prerequisites
@@ -76,9 +78,13 @@ Day-to-day:
 
 ```sh
 task reconcile                          # force Flux to sync with the repo
-task talos:generate-config              # (re)generate Talos machine config
-task talos:apply-node IP=<node-ip>      # apply Talos config to a node
-task talos:upgrade-node IP=<node-ip>    # upgrade Talos on a node
+task talos:nodes                        # list nodes and their state
+task talos:render                       # render Talos machine configs to talos/rendered
+task talos:diff                         # show pending config changes (dry run)
+task talos:apply                        # apply Talos config to all nodes
+task talos:apply-node NODE=<host>       # apply Talos config to one node (e.g. talos00)
+task talos:upgrade                      # upgrade Talos on all nodes, one at a time
+task talos:upgrade-node NODE=<host>     # upgrade Talos on one node
 task talos:upgrade-k8s                  # upgrade the Kubernetes version
 ```
 

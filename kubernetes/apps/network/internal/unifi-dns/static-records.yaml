@@ -1,8 +1,8 @@
 ---
-# Static records that used to live in k8s-gateway's `static.zone`.
-# external-dns has no "zone file" input, so they are declared as annotation-only
-# Services. Services are only watched by this instance (the Cloudflare instance
-# watches crd + gateway-httproute), so these can never leak into public DNS.
+# Static internal records. external-dns has no "zone file" input, so they are
+# declared as annotation-only Services. Services are only watched by this
+# instance (the Cloudflare instance watches crd + gateway-httproute), so these
+# can never leak into public DNS.
 #
 # They are headless and portless: nothing routes to them, they only carry the
 # annotations. external-dns reads the target annotation before it looks at the

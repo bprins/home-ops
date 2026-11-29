@@ -10,7 +10,7 @@ spec:
     name: victoria-logs
   interval: 1h
   # Chart drops the dashboards' `condition:` gate, so it ships a Vector dashboard
-  # we don't use. Name comes from vm.fullname` at the chart root (<release>-<chart>).
+  # we don't use. Name comes from `vm.fullname` at the chart root (<release>-<chart>).
   # Ref: https://github.com/VictoriaMetrics/helm-charts/issues/2896
   postRenderers:
     - kustomize:
