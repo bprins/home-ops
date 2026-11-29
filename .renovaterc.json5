@@ -137,6 +137,37 @@
       allowedVersions: '<1.20.0',
     },
     {
+      description: 'kubectl versions come from the kubernetes/kubernetes release tags',
+      matchManagers: [
+        'mise',
+      ],
+      matchDepNames: [
+        'aqua:kubernetes/kubectl',
+      ],
+      overridePackageName: 'kubernetes/kubernetes',
+      extractVersion: '^v(?<version>\\d+\\.\\d+\\.\\d+)$',
+    },
+    {
+      description: 'kustomize CLI tags are prefixed kustomize/v',
+      matchManagers: [
+        'mise',
+      ],
+      matchDepNames: [
+        'aqua:kubernetes-sigs/kustomize',
+      ],
+      extractVersion: '^kustomize/v(?<version>\\d+\\.\\d+\\.\\d+)$',
+    },
+    {
+      description: 'jq tags are prefixed jq-',
+      matchManagers: [
+        'mise',
+      ],
+      matchDepNames: [
+        'aqua:jqlang/jq',
+      ],
+      extractVersion: '^jq-(?<version>\\d+\\.\\d+(?:\\.\\d+)?)$',
+    },
+    {
       description: 'Each ClusterImageCatalog row is one Postgres major, so never move a row to the next major',
       matchDatasources: [
         'docker',
