@@ -7,7 +7,6 @@
     ":dependencyDashboard",
     ":disableRateLimiting",
     ":semanticCommits",
-    "github>home-operations/renovate-presets//apps/cnpg.json5#12.0.0",
   ],
   dependencyDashboard: true,
   dependencyDashboardTitle: "Renovate Dashboard 🤖",
@@ -95,12 +94,11 @@
       allowedVersions: "<1.20.0",
     },
     {
-      // vchord-scratch images are built per Postgres major (pg18-v*), so a major
-      // Postgres bump would leave the extension without a matching library.
-      description: "Hold CloudNativePG Postgres at 18 until the extension images move with it",
+      description: "Each ClusterImageCatalog row is one Postgres major, so never move a row to the next major",
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/cloudnative-pg/postgresql"],
-      allowedVersions: "/^18\\./",
+      matchUpdateTypes: ["major"],
+      enabled: false,
     },
     {
       // Superseded by the custom.grafana-plugins datasource: the grafana.com catalog
@@ -203,6 +201,15 @@
   },
   customManagers: [
     {
+      description: "Process CNPG extension image references",
+      customType: "regex",
+      fileMatch: ["\\.ya?ml$"],
+      matchStrings: [
+        "reference:\\s+(?<depName>[^@\\s]+):(?<currentValue>[^@\\s/]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?",
+      ],
+      datasourceTemplate: "docker",
+    },
+    {
       description: "Process annotated dependencies",
       customType: "regex",
       fileMatch: [
@@ -217,7 +224,7 @@
         // version: 1.15.1
         // # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
         // KUBERNETES_VERSION=v1.31.1
-        "datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( repository=(?<registryUrl>\\S+))?\\n.+(:\\s|=)(&\\S+\\s)?(?<currentValue>\\S+)",
+        "datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( repository=(?<registryUrl>\\S+))?\\n.+(:\\s|=)(&\\S+\\s)?[\"']?(?<currentValue>[^\"'\\s]+)[\"']?",
         // # renovate: datasource=docker depName=ghcr.io/prometheus-operator/prometheus-operator
         // https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.80.0/example/prometheus-operator-crd/monitoring.coreos.com_alertmanagerconfigs.yaml
         "datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n.+/(?<currentValue>(v|\\d)[^/]+)",
