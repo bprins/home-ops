@@ -6,6 +6,7 @@
 # Kubernetes
 kubeconfig
 talosconfig
+talosconfig.*
 talos/rendered/
 # Misc.
 .task/
