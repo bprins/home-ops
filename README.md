@@ -8,7 +8,7 @@ This repository is based on [@onedr0p](https://github.com/onedr0p)'s [cluster te
 
 - **OS**: [Talos Linux](https://www.talos.dev/), machine config managed with [topf](https://github.com/postfinance/topf)
 - **GitOps**: [Flux CD](https://fluxcd.io/) via the [Flux Operator](https://github.com/controlplaneio-fluxcd/flux-operator)
-- **Secrets**: [SOPS](https://github.com/getsops/sops) + [age](https://github.com/FiloSottile/age); every secret is committed encrypted as `*.sops.yaml`
+- **Secrets**: [SOPS](https://github.com/getsops/sops) + [age](https://github.com/FiloSottile/age); secrets are committed encrypted, mostly as `*.sops.yaml` (`talos/topf.yaml` encrypts only its `secretDomain` field)
 - **Tooling**: [mise](https://mise.jdx.dev/) for pinned CLI tools, [Task](https://taskfile.dev/) for automation
 - **Updates**: [Renovate](https://www.mend.io/renovate) opens PRs for Helm charts, container images, Flux and kustomize sources, GitHub Actions and the mise toolchain ([.renovaterc.json5](.renovaterc.json5))
 - **CI / review**: [flate](https://github.com/home-operations/flate) renders the whole repo on every PR, and a self-hosted [kritika](https://github.com/home-operations/kritika) reviews it
@@ -128,7 +128,11 @@ The cluster can be rebuilt from this repository plus `age.key`. These must exist
 Rebuild:
 
 1. Boot the nodes into Talos maintenance mode, then run `task bootstrap:talos` and `task bootstrap:apps`.
-2. Flux reconciles everything else in dependency order. rook-ceph-cluster waits for snapshot-controller, and every `backup/` unit waits for rook-ceph-cluster and the kopiur repository.
-3. Apps with a `backup/` unit (Atuin, ntfy, price-patrol) get their PVC from a kopiur `Restore` populator, which fills it from the latest snapshot before the app starts. You don't need to restore anything by hand.
+Before you start, check that the kopiur repository on TrueNAS still holds recent snapshots for the apps below. The restore cannot tell "no snapshot" apart from "first install".
 
-Anything without a `backup/` unit comes back empty, including kritika's Postgres database and Prometheus/VictoriaLogs history.
+1. Boot the nodes into Talos maintenance mode, then run `task bootstrap:talos` and `task bootstrap:apps`.
+2. Flux reconciles everything else in dependency order. rook-ceph-cluster waits for snapshot-controller, and each `backup/` unit waits for rook-ceph-cluster and the kopiur repository.
+3. Atuin, ntfy and price-patrol get their PVC from a kopiur `Restore` populator, which fills it from the latest snapshot before the app starts. If no snapshot is found, their `Restore` uses `onMissingSnapshot: Continue` and the app starts on an **empty** volume without failing. Check that the data came back.
+4. Grafana is backed up (`grafana-operator/backup/`), but grafana-operator creates `grafana-pvc` without a `Restore` data source, so it comes back empty. Restore it from kopiur by hand. Dashboards and datasources are CRs in git and come back regardless.
+
+Everything else comes back empty, including kritika's Postgres database and Prometheus/VictoriaLogs history.
