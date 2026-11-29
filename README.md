@@ -125,10 +125,9 @@ The cluster can be rebuilt from this repository plus `age.key`. These must exist
 - the TrueNAS SFTP target holding the kopiur backup repository
 - the Cloudflare account and tunnel, and the UniFi console (their credentials are in the repository, encrypted)
 
-Rebuild:
-
-1. Boot the nodes into Talos maintenance mode, then run `task bootstrap:talos` and `task bootstrap:apps`.
 Before you start, check that the kopiur repository on TrueNAS still holds recent snapshots for the apps below. The restore cannot tell "no snapshot" apart from "first install".
+
+Rebuild:
 
 1. Boot the nodes into Talos maintenance mode, then run `task bootstrap:talos` and `task bootstrap:apps`.
 2. Flux reconciles everything else in dependency order. rook-ceph-cluster waits for snapshot-controller, and each `backup/` unit waits for rook-ceph-cluster and the kopiur repository.
