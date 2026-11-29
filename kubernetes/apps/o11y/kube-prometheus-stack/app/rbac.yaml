@@ -1,0 +1,28 @@
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: hermes-prometheus-query
+rules:
+  - apiGroups: [""]
+    resources: ["services/proxy"]
+    resourceNames:
+      - kube-prometheus-stack-prometheus
+      - kube-prometheus-stack-prometheus:9090
+      - kube-prometheus-stack-prometheus:http-web
+      - http:kube-prometheus-stack-prometheus:9090
+      - http:kube-prometheus-stack-prometheus:http-web
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: hermes-prometheus-query
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: hermes-prometheus-query
+subjects:
+  - kind: ServiceAccount
+    name: hermes-readonly
+    namespace: kube-system
