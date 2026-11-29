@@ -10,7 +10,7 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   interval: 1h
-  path: ./kubernetes/apps/default/echo/app
+  path: ./kubernetes/apps/default/echo/does-not-exist
   postBuild:
     substituteFrom:
       - name: cluster-secrets
