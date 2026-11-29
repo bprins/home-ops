@@ -18,4 +18,4 @@ spec:
             - /usr/share/postgresql/18/
         - name: pgvector
           image:
-            reference: ghcr.io/cloudnative-pg/pgvector:0.8.7-18-trixie
+            reference: ghcr.io/cloudnative-pg/pgvector:0.8.7-18-trixie@sha256:b76ed0b32f477084078f853a4b95506d0f8efa9c7d663f09a05ddbc19adfccc5
