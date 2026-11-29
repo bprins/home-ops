@@ -55,7 +55,7 @@ A _unit_ is one Flux Kustomization. Most hold a single app under `app/` (e.g. `a
 
 ## Prerequisites
 
-- [mise](https://mise.jdx.dev/) to install the pinned CLI tools (`task`, `kubectl`, `flux`, `talosctl`, `topf`, `sops`, `age`, …):
+- [mise](https://mise.jdx.dev/) to install the CLI tools the tasks need (`task`, `kubectl`, `flux`, `helm`, `helmfile`, `talosctl`, `topf`, `sops`, `yq`):
 
     ```sh
     mise trust
