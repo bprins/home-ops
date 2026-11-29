@@ -79,7 +79,14 @@ tasks:
   talosconfig:
     desc: Write an admin talosconfig for talosctl to talos/talosconfig
     dir: '{{.TALOS_DIR}}'
-    cmd: topf talosconfig > {{.TALOSCONFIG}}
+    cmd: |
+      tmp=$(mktemp '{{.TALOSCONFIG}}.XXXXXX')
+      if topf talosconfig > "$tmp" && test -s "$tmp"; then
+        mv -f "$tmp" '{{.TALOSCONFIG}}'
+      else
+        rm -f "$tmp"
+        exit 1
+      fi
     preconditions:
       - test -f {{.TALOS_DIR}}/topf.yaml
       - test -f {{.SOPS_AGE_KEY_FILE}}
@@ -96,7 +103,7 @@ tasks:
       KUBERNETES_VERSION:
         sh: yq '.kubernetesVersion' {{.TALOS_DIR}}/topf.yaml
     preconditions:
-      - sh: test -f {{.TALOSCONFIG}}
+      - sh: test -s {{.TALOSCONFIG}}
         msg: talosconfig not found, run `task talos:talosconfig`
       - which talosctl yq
 
