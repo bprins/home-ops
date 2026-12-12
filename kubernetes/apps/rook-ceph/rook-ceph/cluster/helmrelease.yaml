@@ -10,12 +10,14 @@ spec:
     name: rook-ceph-cluster
   interval: 1h
   values:
-    # rook v1.19 defaults to Squid (v19); keep the cluster on Tentacle
     cephImage:
       tag: v20.2.1
     cephClusterSpec:
       cleanupPolicy:
         wipeDevicesFromOtherClusters: true
+      csi:
+        cephfs:
+          kernelMountOptions: ms_mode=prefer-crc
       dashboard:
         enabled: true
         urlPrefix: /
