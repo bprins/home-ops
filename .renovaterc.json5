@@ -129,12 +129,19 @@
       ignoreTests: true,
     },
     {
-      description: 'Hold Rook-Ceph at v1.19.x',
+      description: 'Hold Rook-Ceph at v1.20.x: v1.21 needs ceph-csi-drivers 1.1.0, deleting the ceph-block StorageClass and the unprefixed OCI chart tags, so it is a manual upgrade',
       matchPackageNames: [
         '/rook-ceph/',
         '/rook-ceph-cluster/',
       ],
-      allowedVersions: '<1.20.0',
+      allowedVersions: '<1.21.0',
+    },
+    {
+      description: 'Keep ceph-csi-drivers on 1.0.x, the line matching the ceph-csi-operator 1.0.4 subchart that Rook v1.20 bundles',
+      matchPackageNames: [
+        'ceph-csi-drivers',
+      ],
+      allowedVersions: '<1.1.0',
     },
     {
       description: 'kubectl versions come from the kubernetes/kubernetes release tags',
