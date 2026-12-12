@@ -69,6 +69,7 @@ rules:
       - notification.toolkit.fluxcd.io
       - image.toolkit.fluxcd.io
       - ceph.rook.io
+      - csi.ceph.io
       - cilium.io
       - cert-manager.io
       - acme.cert-manager.io
