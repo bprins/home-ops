@@ -50,6 +50,7 @@ spec:
           - quay.io
           - mirror.gcr.io
           - gsoci.azurecr.io
+          - ceph.github.io
           - kubernetes-sigs.github.io
           - tmaproduction.blob.core.windows.net
         deny: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
