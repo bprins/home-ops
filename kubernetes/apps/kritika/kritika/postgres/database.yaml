@@ -12,7 +12,7 @@ spec:
   extensions:
     - name: vector
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/pgvector
-      version: "0.8.7"
+      version: "1.0.0"
       ensure: present
     - name: vchord
       # renovate: datasource=docker depName=ghcr.io/home-operations/vchord
