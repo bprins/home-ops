@@ -54,7 +54,6 @@ spec:
               SERVER_REGIONS: Netherlands
               PORT_FORWARD_ONLY: "true"
               VPN_PORT_FORWARDING: "on"
-              PRIVATE_INTERNET_ACCESS_OPENVPN_ENCRYPTION_PRESET: normal
               UPDATER_PERIOD: 24h
               UPDATER_MIN_RATIO: "0.1"
               FIREWALL_INPUT_PORTS: "8080"
