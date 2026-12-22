@@ -30,7 +30,22 @@ spec:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
+          update-servers:
+            image:
+              repository: ghcr.io/qdm12/gluetun
+              tag: v3.41.3
+            command: ["/bin/sh", "-c"]
+            args:
+              - /gluetun-entrypoint update -enduser -providers "private internet access" -minratio 0.1 || echo "server list update failed, keeping the existing list"
+            securityContext:
+              runAsUser: 0
+              runAsGroup: 0
+              runAsNonRoot: false
+              allowPrivilegeEscalation: false
+              capabilities: { drop: ["ALL"] }
           gluetun:
+            dependsOn:
+              - update-servers
             image:
               repository: ghcr.io/qdm12/gluetun
               tag: v3.41.3
@@ -40,6 +55,8 @@ spec:
               PORT_FORWARD_ONLY: "true"
               VPN_PORT_FORWARDING: "on"
               PRIVATE_INTERNET_ACCESS_OPENVPN_ENCRYPTION_PRESET: normal
+              UPDATER_PERIOD: 24h
+              UPDATER_MIN_RATIO: "0.1"
               FIREWALL_INPUT_PORTS: "8080"
               FIREWALL_OUTBOUND_SUBNETS: 10.42.0.0/16,10.43.0.0/16
               TZ: Europe/Amsterdam
@@ -135,6 +152,8 @@ spec:
         advancedMounts:
           qbittorrent:
             gluetun:
+              - path: /gluetun
+            update-servers:
               - path: /gluetun
       downloads:
         type: nfs
