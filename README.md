@@ -61,11 +61,14 @@ Follows a three-layer pattern:
 
 A _unit_ is one Flux Kustomization. Most hold a single app under `app/` (e.g. `apps/network/envoy-gateway/`), but a unit can group several related apps in named sibling directories instead (e.g. `apps/network/external/` covers `external-dns` and `cloudflared`).
 
-`kubernetes/components/` holds three reusable components, referenced from app kustomizations:
+`kubernetes/components/` holds reusable components:
 
 - `common/` — namespace plus the SOPS-encrypted cluster secrets and age key
 - `alerts/` — Flux notification `Provider` and `Alert` that send Flux events to Alertmanager
 - `repos/app-template` — shared `OCIRepository` for the app-template chart
+- `zeroscaler/` — HPA that scales an app between 0 and 1 replicas on `probe_success{job="nfs_probe"}`, so apps that mount the NAS stop while it is unreachable. Add it to the app's `ks.yaml` under `spec.components` and set `postBuild.substitute.APP` to the workload name. Optional overrides: `CONTROLLER` (default `StatefulSet`), `ZEROSCALER_METRIC_NAME` (default `probe_success`), `ZEROSCALER_JOB_NAME` (default `nfs_probe`)
+
+The first three are referenced from the namespace-level `kustomization.yaml`.
 
 ## Prerequisites
 
