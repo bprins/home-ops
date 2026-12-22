@@ -13,3 +13,6 @@ resources:
   - ./home-assistant/ks.yaml
   - ./ntfy/ks.yaml
   - ./price-patrol/ks.yaml
+  - ./qbittorrent/ks.yaml
+  - ./qui/ks.yaml
+  - ./radarr/ks.yaml
