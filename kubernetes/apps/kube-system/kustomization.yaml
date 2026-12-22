@@ -6,9 +6,11 @@ namespace: kube-system
 components:
   - ../../components/alerts
   - ../../components/common
+  - ../../components/repos/app-template
 resources:
   - ./cilium/ks.yaml
   - ./coredns/ks.yaml
+  - ./generic-device-plugin/ks.yaml
   - ./hermes-rbac/ks.yaml
   - ./metrics-server/ks.yaml
   - ./reloader/ks.yaml

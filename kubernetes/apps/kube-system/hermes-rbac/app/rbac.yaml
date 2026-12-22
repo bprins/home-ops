@@ -75,6 +75,8 @@ rules:
       - acme.cert-manager.io
       - gateway.envoyproxy.io
       - metrics.k8s.io
+      - external.metrics.k8s.io
+      - apiregistration.k8s.io
       - kopiur.home-operations.com
       - monitoring.coreos.com
       - grafana.integreatly.org
