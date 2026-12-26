@@ -33,7 +33,7 @@ spec:
           update-servers:
             image:
               repository: ghcr.io/qdm12/gluetun
-              tag: v3.41.3
+              tag: v3.41.4
             command: ["/bin/sh", "-c"]
             args:
               - /gluetun-entrypoint update -enduser -providers "private internet access" -minratio 0.1 || echo "server list update failed, keeping the existing list"
@@ -48,7 +48,7 @@ spec:
               - update-servers
             image:
               repository: ghcr.io/qdm12/gluetun
-              tag: v3.41.3
+              tag: v3.41.4
             env:
               VPN_SERVICE_PROVIDER: private internet access
               SERVER_REGIONS: Netherlands
